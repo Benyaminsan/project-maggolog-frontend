@@ -1,26 +1,30 @@
-# Template modul frontend
+# Template modul React
 
-Folder ini adalah contoh kerangka modul yang tidak terikat pada framework tertentu. Salin folder ini, ubah nama `_template` menjadi nama fitur, lalu ganti nama tipe `Item` dan path API `/items` sesuai domain aplikasi.
+Template ini menggunakan React dan TypeScript. Salin folder `_template` menjadi nama fitur, lalu sesuaikan model, endpoint, dan nama service. Modul memakai `HttpClient` dari aplikasi, sehingga komponen dan service dapat menggunakan satu konfigurasi API untuk web maupun aplikasi Capacitor.
 
-## Isi folder
+## Isi
 
-- `types.ts`: tipe data dan input yang digunakan modul.
-- `constants.ts`: konstanta spesifik modul, termasuk path API contoh.
-- `service.ts`: kontrak HTTP dan fungsi akses data modul.
+- `types.ts`: model serta payload.
+- `constants.ts`: nama modul dan path API.
+- `service.ts`: operasi list, detail, create, update, dan delete.
+- `hooks/useItems.ts`: state pemuatan data dasar.
+- `components/ItemForm.tsx`: contoh form.
+- `components/ItemTable.tsx`: contoh tabel.
 - `index.ts`: ekspor publik modul.
 
-## Integrasi
+## Contoh integrasi
 
-Service menerima `HttpClient` dari aplikasi, sehingga konfigurasi `fetch`, autentikasi, dan penanganan error dapat tetap dikelola di luar modul. Implementasikan kontrak `HttpClient` menggunakan client HTTP yang dipakai aplikasi, lalu berikan implementasi itu saat membuat service.
+```tsx
+import { httpClient } from '../../shared/http-client';
+import { ItemTable, useItems } from './items';
 
-Contoh:
+export function ItemsPage() {
+  const { items, loading, error } = useItems(httpClient);
 
-```ts
-import { createItemsService } from './src/modules/items';
-import { httpClient } from './src/shared/http-client';
-
-const itemsService = createItemsService(httpClient);
-const items = await itemsService.list();
+  if (loading) return <p>Memuat...</p>;
+  if (error) return <p role="alert">{error}</p>;
+  return <ItemTable items={items} />;
+}
 ```
 
-Sesuaikan contoh import dan endpoint dengan struktur aplikasi serta API backend. Tambahkan komponen UI, halaman, hooks, atau tes di dalam modul bila diperlukan oleh framework yang dipilih.
+Sesuaikan path import berdasarkan lokasi halaman. Aplikasi perlu menyediakan `HttpClient`; jangan membuat konfigurasi fetch yang berbeda di setiap modul. Tambahkan validasi form, notifikasi, pagination, dan tes sesuai kebutuhan produk.
